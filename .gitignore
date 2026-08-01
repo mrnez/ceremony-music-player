@@ -1,0 +1,21 @@
+# Do NOT commit audio tracks to the repository.
+# They are event-specific and are almost always copyrighted.
+# Place them alongside index.html on the web server instead (see README).
+*.mp3
+*.mp4
+*.m4a
+*.aac
+*.webm
+*.opus
+*.ogg
+*.wav
+
+# Local logo, if you drop one in as a file rather than inlining it
+logo.png
+logo.jpg
+logo.svg
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp

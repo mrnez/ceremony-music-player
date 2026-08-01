@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceremony Music</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzExMTExMSIvPjx0ZXh0IHg9IjE2IiB5PSIyNCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGMEQ4MDAiPuKZqjwvdGV4dD48L3N2Zz4=">
+<meta name="theme-color" content="#000000">
+<style>
+  :root {
+    /* Colour palette — edit these to match your event branding */
+    --bg:     #000000;   /* black - matches logo backing */
+    --accent: #F0D800;   /* torch-flame yellow: progress + ready state */
+    --red:    #D81818;   /* accent red */
+    --ink:    #183090;
+    --card:  #ffffff;
+    --muted: #5b6b7a;
+    --line:  #e3e8ee;
+    --good:  #1f8a54;
+    --bad:   #c0392b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 28px 16px 64px;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 620px; }
+
+  header { text-align: center; color: #fff; margin-bottom: 22px; }
+  .logo { display:block; width: 210px; max-width: 62%; height:auto; margin: 0 auto 14px; }
+  .logo-placeholder { display:inline-block; margin:0 auto 16px; padding:26px 34px;
+    border:2px dashed rgba(255,255,255,.35); border-radius:14px;
+    color:rgba(255,255,255,.7); font-size:.72rem; letter-spacing:.18em; font-weight:600; }
+  header h1 { font-size: 1.35rem; margin: 0 0 4px; font-weight: 600; }
+  header p  { margin: 0; opacity: .85; font-size: .92rem; }
+
+  .status {
+    text-align: center; border-radius: 12px; padding: 12px 14px; margin: 0 0 18px;
+    font-size: .9rem; font-weight: 600;
+    background: rgba(255,255,255,.10); color: #fff; border: 1px solid rgba(255,255,255,.22);
+    transition: background .3s, border-color .3s, color .3s;
+  }
+  .status.ready { background: var(--accent); color: #3a2c00; border-color: var(--accent); }
+  .status small { display:block; font-weight:400; opacity:.9; margin-top:4px; font-size:.8rem; }
+
+  .clip {
+    background: var(--card); border-radius: 16px; padding: 20px 20px 22px;
+    margin-bottom: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  }
+  .clip h2   { margin: 0 0 2px; font-size: 1.12rem; font-weight: 600; color: var(--ink); }
+  .clip .sub { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+
+  .load { display: block; }
+  .bar { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 6px 0 8px; }
+  .bar > span { display:block; height:100%; width:0%; background: var(--accent); transition: width .2s; }
+  .load .lbl { font-size: .82rem; color: var(--muted); display:flex; justify-content:space-between; }
+  .retry { margin-top: 8px; font-size: .85rem; color: var(--bad); background:none;
+           border:1px solid var(--bad); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+
+  .player { display: none; }
+  .player.on { display: block; }
+  .ready-tag { color: var(--good); font-weight: 600; font-size: .82rem; margin-bottom: 8px; }
+  audio { width: 100%; height: 46px; }
+
+  .foot { text-align: center; color: #fff; opacity: .72; font-size: .8rem; margin-top: 20px; line-height:1.5; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <!-- Replace this placeholder with your logo, e.g.
+           <img class="logo" src="logo.png" alt="Your event">
+           Inline it as a data: URI if it must work fully offline. -->
+      <div class="logo-placeholder">YOUR&nbsp;LOGO</div>
+      <h1>Medal Ceremony Music</h1>
+      <p>Wait for both tracks to load, then play each when cued.</p>
+    </header>
+
+    <div id="status" class="status">Loading tracks&hellip; keep this page open.</div>
+
+    <section class="clip" data-file="processional.mp4" data-type="audio/mp4">
+      <h2>Processional</h2>
+      <p class="sub">Artist &mdash; Title</p>
+      <div class="load">
+        <div class="bar"><span></span></div>
+        <div class="lbl"><em>Downloading&hellip;</em><b>0%</b></div>
+        <button class="retry" hidden>Retry</button>
+      </div>
+      <div class="player">
+        <div class="ready-tag">&#10003; Loaded &mdash; plays without network</div>
+        <audio controls preload="auto"></audio>
+      </div>
+    </section>
+
+    <section class="clip" data-file="anthem.mp4" data-type="audio/mp4">
+      <h2>National Anthem</h2>
+      <p class="sub">Artist &mdash; Title</p>
+      <div class="load">
+        <div class="bar"><span></span></div>
+        <div class="lbl"><em>Downloading&hellip;</em><b>0%</b></div>
+        <button class="retry" hidden>Retry</button>
+      </div>
+      <div class="player">
+        <div class="ready-tag">&#10003; Loaded &mdash; plays without network</div>
+        <audio controls preload="auto"></audio>
+      </div>
+    </section>
+
+    <p class="foot">
+      Once both show &#10003;, you may switch to Airplane Mode to prevent calls
+      interrupting playback &mdash; then re-enable Bluetooth and connect to the PA.
+      Do not reload the page after going offline.
+    </p>
+  </div>
+
+<script>
+(function () {
+  var clips = Array.prototype.slice.call(document.querySelectorAll('.clip'));
+  var statusEl = document.getElementById('status');
+  var readyCount = 0;
+
+  function updateGlobal() {
+    if (readyCount === clips.length) {
+      statusEl.classList.add('ready');
+      statusEl.innerHTML = '&#10003; Both tracks loaded and ready' +
+        '<small>Safe to go Airplane Mode now &mdash; re-enable Bluetooth, then play when cued.</small>';
+    }
+  }
+
+  function loadClip(section) {
+    var file   = section.getAttribute('data-file');
+    var type   = section.getAttribute('data-type') || 'audio/mp4';
+    var bar    = section.querySelector('.bar > span');
+    var pct    = section.querySelector('.lbl b');
+    var lblTxt = section.querySelector('.lbl em');
+    var retry  = section.querySelector('.retry');
+    var loadUI = section.querySelector('.load');
+    var player = section.querySelector('.player');
+    var audio  = section.querySelector('audio');
+
+    retry.hidden = true;
+    lblTxt.textContent = 'Downloading\u2026';
+
+    fetch(encodeURI(file), { cache: 'force-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var total = parseInt(res.headers.get('Content-Length') || '0', 10);
+        if (res.body && res.body.getReader && total) {
+          var reader = res.body.getReader();
+          var received = 0, chunks = [];
+          return (function pump() {
+            return reader.read().then(function (r) {
+              if (r.done) return new Blob(chunks, { type: type });
+              chunks.push(r.value);
+              received += r.value.length;
+              var p = Math.min(100, Math.round(received / total * 100));
+              bar.style.width = p + '%'; pct.textContent = p + '%';
+              return pump();
+            });
+          })();
+        } else {
+          lblTxt.textContent = 'Downloading\u2026';
+          bar.style.width = '60%';
+          return res.blob();
+        }
+      })
+      .then(function (blob) {
+        bar.style.width = '100%'; pct.textContent = '100%';
+        audio.src = URL.createObjectURL(blob);
+        loadUI.style.display = 'none';
+        player.classList.add('on');
+        readyCount++; updateGlobal();
+      })
+      .catch(function (err) {
+        lblTxt.textContent = 'Couldn\u2019t load (' + err.message + ')';
+        pct.textContent = '';
+        retry.hidden = false;
+        statusEl.textContent = 'A track failed to load. Tap Retry, or reload with data on.';
+      });
+
+    retry.onclick = function () { loadClip(section); };
+  }
+
+  clips.forEach(loadClip);
+})();
+</script>
+</body>
+</html>
